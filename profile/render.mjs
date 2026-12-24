@@ -605,41 +605,46 @@ async function makeStreak(theme) {
     });
   }
 
-  if (columns.length > 1) {
-    const x0 = xFor(0) + cell / 2;
-    const x1 = xFor(columns.length - 1) + cell / 2;
-    const y0 = yFor(0) + cell / 2;
-    const y1 = yFor(6) + cell / 2;
-    const corner = 12;
-    const pathD = [
-      `M ${n(x0)} ${n(y0)}`,
-      `L ${n(x1 - corner)} ${n(y0)}`,
-      `Q ${n(x1)} ${n(y0)} ${n(x1)} ${n(y0 + corner)}`,
-      `L ${n(x1)} ${n(y1 - corner)}`,
-      `Q ${n(x1)} ${n(y1)} ${n(x1 - corner)} ${n(y1)}`,
-      `L ${n(x0 + corner)} ${n(y1)}`,
-      `Q ${n(x0)} ${n(y1)} ${n(x0)} ${n(y1 - corner)}`,
-      `L ${n(x0)} ${n(y0 + corner)}`,
-      `Q ${n(x0)} ${n(y0)} ${n(x0 + corner)} ${n(y0)}`,
-      'Z'
-    ].join(' ');
-    const snakeDuration = 13.2;
-    const spacing = 0.085;
-    const headLead = 0.7;
-    const delayFor = (index) => (-(headLead - index * spacing)).toFixed(3);
-    const segStyle = (index) => `animation-delay:${delayFor(index)}s;animation-duration:${snakeDuration}s`;
-    ctx.extraCss = `.snakeSeg{opacity:1;offset-path:path("${pathD}");offset-rotate:auto;animation-name:snakeRun;animation-timing-function:linear;animation-iteration-count:infinite;animation-fill-mode:both}`;
+  if (columns.length > 0) {
+    const startRow = columns[0].findIndex(Boolean);
+    const lastCol = columns.length - 1;
+    const lastColRows = columns[lastCol].map((day, weekday) => (day ? weekday : -1)).filter((weekday) => weekday >= 0);
+    if (startRow >= 0 && lastColRows.length > 0) {
+      const cellCenter = (col, weekday) => ({ x: xFor(col) + cell / 2, y: yFor(weekday) + cell / 2 });
+      const snakePoints = [];
+      columns.forEach((column, col) => {
+        const rows = column.map((day, weekday) => (day ? weekday : -1)).filter((weekday) => weekday >= 0);
+        if (col % 2 === 1) rows.reverse();
+        rows.forEach((weekday) => snakePoints.push(cellCenter(col, weekday)));
+      });
+      const lastRow = lastColRows[lastColRows.length - 1];
+      for (let weekday = lastRow + 1; weekday <= 6; weekday++) snakePoints.push(cellCenter(lastCol, weekday));
+      for (let col = lastCol - 1; col >= 0; col--) snakePoints.push(cellCenter(col, 6));
+      for (let weekday = 5; weekday > startRow; weekday--) snakePoints.push(cellCenter(0, weekday));
+      const pathD = `M ${n(snakePoints[0].x)} ${n(snakePoints[0].y)} ${snakePoints.slice(1).map((point) => `L ${n(point.x)} ${n(point.y)}`).join(' ')} Z`;
+      const snakeDuration = 210;
+      const spacing = 0.13;
+      const headLead = 0.9;
+      const delayFor = (index) => (-(headLead - index * spacing)).toFixed(3);
+      const segStyle = (index) => `animation-delay:${delayFor(index)}s;animation-duration:${snakeDuration}s`;
+      ctx.extraCss = `.snakeSeg{opacity:1;offset-path:path("${pathD}");offset-rotate:auto;animation-name:snakeRun;animation-timing-function:linear;animation-iteration-count:infinite;animation-fill-mode:both}`;
 
-    const sizes = [16, 12, 12, 12, 12, 11, 10, 9];
-    const colors = [theme.text, theme.text, theme.text, theme.text, theme.text, theme.accent, theme.accent, theme.accentDeep];
-    for (let k = sizes.length - 1; k >= 1; k--) {
-      const size = sizes[k];
-      ctx.add(`<rect class="snakeSeg" x="${n(-size / 2)}" y="${n(-size / 2)}" width="${size}" height="${size}" rx="${size > 10 ? 3.4 : 2.8}" fill="${colors[k]}" stroke="${theme.bg}" stroke-width="1.2" style="${segStyle(k)}"/>`);
-    }
-    ctx.add(`<rect class="snakeSeg" x="-14" y="-14" width="28" height="28" rx="9" fill="${theme.accent}" opacity="0.24" style="${segStyle(0)}"/>`);
-    ctx.add(`<rect class="snakeSeg" x="-8" y="-8" width="16" height="16" rx="4.8" fill="${theme.text}" stroke="${theme.bg}" stroke-width="1.5" style="${segStyle(0)}"/>`);
-    for (const eyeY of [-4.8, 1.8]) {
-      ctx.add(`<rect class="snakeSeg" x="2.2" y="${eyeY}" width="3" height="3" rx="0.9" fill="${theme.bg}" style="${segStyle(0)}"/>`);
+      const sizes = [15, 12.5, 12.5, 12, 12, 12, 11.5, 11.5, 11, 11, 10.5, 10, 9.5, 8.5, 7];
+      const colors = [theme.accent, ...Array(9).fill(theme.text), theme.accent, theme.accent, theme.accentDeep, theme.accentDeep, theme.accentDeep];
+      for (let k = sizes.length - 1; k >= 1; k--) {
+        const size = sizes[k];
+        ctx.add(`<rect class="snakeSeg" x="${n(-size / 2)}" y="${n(-size / 2)}" width="${size}" height="${size}" rx="${n(size * 0.36)}" fill="${colors[k]}" stroke="${theme.bg}" stroke-width="1.2" style="${segStyle(k)}"/>`);
+      }
+      for (let k = 1; k <= 9; k += 3) {
+        const mark = sizes[k] * 0.34;
+        ctx.add(`<rect class="snakeSeg" x="${n(-mark / 2)}" y="${n(-mark / 2)}" width="${n(mark)}" height="${n(mark)}" rx="${n(mark * 0.3)}" fill="${theme.accent}" style="${segStyle(k)}"/>`);
+      }
+      ctx.add(`<rect class="snakeSeg" x="-15" y="-15" width="30" height="30" rx="10" fill="${theme.accent}" fill-opacity="0.2" style="${segStyle(0)}"/>`);
+      ctx.add(`<rect class="snakeSeg" x="-8.5" y="-8.5" width="17" height="17" rx="5.8" fill="${theme.accent}" stroke="${theme.bg}" stroke-width="1.5" style="${segStyle(0)}"/>`);
+      for (const eyeY of [-4.6, 1.9]) {
+        ctx.add(`<rect class="snakeSeg" x="2.3" y="${eyeY}" width="2.9" height="2.9" rx="0.9" fill="${theme.bg}" style="${segStyle(0)}"/>`);
+      }
+      ctx.add(`<path class="snakeSeg" d="M 7 0 L 11 0 M 11 0 L 14 -2.2 M 11 0 L 14 2.2" fill="none" stroke="${theme.accentDeep}" stroke-width="1.4" stroke-linecap="round" style="${segStyle(0)}"/>`);
     }
   }
 
@@ -870,9 +875,7 @@ function previewHeaderMarkup(alt, themeMode) {
 function buildReadmeBody({ preview, themeMode }) {
   const img = (base, alt, width = '100%') => imageMarkup(base, alt, width, preview, themeMode);
   const headerAlt = `${config.name} - ${config.role}`;
-  const headerBlock = preview
-    ? previewHeaderMarkup(headerAlt, themeMode)
-    : `<a href="https://github.com/${esc(config.username)}" title="Reload the profile to replay the intro">${img('header', headerAlt, '100%')}</a>`;
+  const headerBlock = preview ? previewHeaderMarkup(headerAlt, themeMode) : img('header', headerAlt, '100%');
   const projectEntries = projectSlugs.map((slug, index) => {
     const project = config.projects[index];
     return `<a href="${esc(project.url)}">${img(`project-${slug}`, `${project.name}: ${project.description}`, '49%')}</a>`;
@@ -949,7 +952,7 @@ body{margin:0;color:#1f2328;font-family:-apple-system,BlinkMacSystemFont,"Segoe 
 .interactive-header:hover{transform:translateY(-4px) scale(1.012);filter:drop-shadow(0 14px 20px rgba(225,20,26,.24)) brightness(1.03)}
 .interactive-header img{display:block;width:100%;height:auto;transition:none}
 .interactive-header img:hover,.interactive-header:hover img{transform:none;filter:none}
-.replay-zone{position:absolute;display:block;border-radius:16px;cursor:pointer;background:transparent;transition:background .2s ease,box-shadow .2s ease}
+.replay-zone{position:absolute;display:block;border-radius:16px;background:transparent;transition:background .2s ease,box-shadow .2s ease}
 .replay-zone:hover{background:rgba(225,20,26,.05);box-shadow:inset 0 0 0 1.5px rgba(225,20,26,.38)}
 .sheet.dark .replay-zone:hover{background:rgba(255,90,94,.07);box-shadow:inset 0 0 0 1.5px rgba(255,90,94,.5)}
 @media (prefers-reduced-motion:reduce){.readme img,.interactive-header{transition:none}.readme img:hover,.readme a img:hover,.interactive-header:hover{transform:none}.interactive-header:hover{filter:none}}
@@ -967,7 +970,7 @@ const previewHtml = `<!doctype html>
 <body>
 <header class="top">
   <h1>${esc(config.name)} / profile cards</h1>
-  <p>Local preview at GitHub's README width (1012px). Light and dark are shown side by side in the page, using the same layout as README.md. Hover the avatar or the HUY PHAN name to replay the intro, hover any card for lift/glow, and watch the snake circle the contribution graph. On GitHub, click the header to reload the profile and replay the intro (GitHub strips hover effects from README images).${sample ? ' GitHub data was not fetched, so cards that use numbers are labelled <strong>Sample data</strong>.' : ''}</p>
+  <p>Local preview at GitHub's README width (1012px). Light and dark are shown side by side in the page, using the same layout as README.md. Hover the avatar or the HUY PHAN name to replay the intro right here without reloading the page, hover any card for lift/glow, and watch the snake crawl slowly square by square through the whole contribution graph. GitHub plays README SVG animations only once per page load and strips hover interactivity from images, so this hover replay works in the local preview.${sample ? ' GitHub data was not fetched, so cards that use numbers are labelled <strong>Sample data</strong>.' : ''}</p>
 </header>
 <main class="wrap">
   <section class="sheet light">
