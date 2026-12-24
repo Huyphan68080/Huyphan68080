@@ -69,20 +69,20 @@ export const LANGUAGE_COLORS = {
 };
 
 const KEYFRAMES = `
-@keyframes pop{0%{opacity:0;transform:scale(.25)}2%{opacity:1;transform:scale(1.16)}3.6%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}90%{opacity:0;transform:scale(.82)}100%{opacity:0;transform:scale(.82)}}
-@keyframes fade{0%{opacity:0;transform:translateY(7px)}2.5%{opacity:1;transform:translateY(0)}86%{opacity:1;transform:translateY(0)}90%{opacity:0;transform:translateY(-4px)}100%{opacity:0;transform:translateY(-4px)}}
-@keyframes ppop{0%{opacity:0;transform:scale(.2)}1.9%{opacity:1;transform:scale(1.18)}3.4%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}89.5%{opacity:0;transform:scale(.8)}100%{opacity:0;transform:scale(.8)}}
-@keyframes nameCell{0%{opacity:0;transform:scale(.5);fill:var(--start)}1.2%{opacity:1;transform:scale(1);fill:var(--start)}5.2%{opacity:1;transform:scale(1);fill:var(--start)}7.4%{opacity:1;transform:scale(1.18);fill:var(--end)}8.8%{opacity:1;transform:scale(1);fill:var(--end)}86%{opacity:1;transform:scale(1);fill:var(--end)}90%{opacity:0;transform:scale(.8);fill:var(--end)}100%{opacity:0;transform:scale(.5);fill:var(--start)}}
-@keyframes nameBg{0%{opacity:0;transform:scale(.6)}1.4%{opacity:var(--o,.9);transform:scale(1)}2.6%{opacity:var(--o,.9);transform:scale(1)}86%{opacity:var(--o,.9);transform:scale(1)}90%{opacity:0;transform:scale(.8)}100%{opacity:0;transform:scale(.8)}}
+@keyframes pop{0%{opacity:0;transform:scale(.25)}2%{opacity:1;transform:scale(1.16)}3.6%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}}
+@keyframes fade{0%{opacity:0;transform:translateY(7px)}2.5%{opacity:1;transform:translateY(0)}86%{opacity:1;transform:translateY(0)}}
+@keyframes ppop{0%{opacity:0;transform:scale(.2)}1.9%{opacity:1;transform:scale(1.18)}3.4%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}}
+@keyframes nameCell{0%{opacity:0;transform:scale(.5);fill:var(--start)}1.2%{opacity:1;transform:scale(1);fill:var(--start)}5.2%{opacity:1;transform:scale(1);fill:var(--start)}7.4%{opacity:1;transform:scale(1.18);fill:var(--end)}8.8%{opacity:1;transform:scale(1);fill:var(--end)}86%{opacity:1;transform:scale(1);fill:var(--end)}}
+@keyframes nameBg{0%{opacity:0;transform:scale(.6)}1.4%{opacity:var(--o,.9);transform:scale(1)}2.6%{opacity:var(--o,.9);transform:scale(1)}86%{opacity:var(--o,.9);transform:scale(1)}}
 @keyframes sweep{0%{opacity:0;transform:translateX(0) skewX(-18deg)}4%{opacity:var(--sweep-o,.75);transform:translateX(0) skewX(-18deg)}16%{opacity:0;transform:translateX(var(--travel)) skewX(-18deg)}100%{opacity:0;transform:translateX(var(--travel)) skewX(-18deg)}}
-@keyframes branchDraw{0%{opacity:1;stroke-dasharray:1;stroke-dashoffset:1}24%{opacity:1;stroke-dasharray:1;stroke-dashoffset:0}86%{opacity:1;stroke-dasharray:1;stroke-dashoffset:0}90%{opacity:0;stroke-dasharray:1;stroke-dashoffset:0}100%{opacity:0;stroke-dasharray:1;stroke-dashoffset:0}}
-@keyframes commitIn{0%{opacity:0;transform:translateX(-16px)}3.5%{opacity:1;transform:translateX(0)}86%{opacity:1;transform:translateX(0)}90%{opacity:0;transform:translateX(-8px)}100%{opacity:0;transform:translateX(-8px)}}
-@keyframes tileFlip{0%{opacity:0;transform:perspective(700px) rotateY(-85deg) scale(.92)}3.8%{opacity:1;transform:perspective(700px) rotateY(10deg) scale(1.02)}5.4%{opacity:1;transform:perspective(700px) rotateY(0deg) scale(1)}86%{opacity:1;transform:perspective(700px) rotateY(0deg) scale(1)}90%{opacity:0;transform:perspective(700px) rotateY(75deg) scale(.92)}100%{opacity:0;transform:perspective(700px) rotateY(75deg) scale(.92)}}
-@keyframes blockDrop{0%{opacity:0;transform:translateY(-46px) scale(.92)}2.8%{opacity:1;transform:translateY(5px) scale(1.03)}4.2%{opacity:1;transform:translateY(0) scale(1)}86%{opacity:1;transform:translateY(0) scale(1)}90%{opacity:0;transform:translateY(-18px) scale(.92)}100%{opacity:0;transform:translateY(-18px) scale(.92)}}
-@keyframes fillSq{0%{opacity:0;transform:scale(.25)}1.9%{opacity:1;transform:scale(1.16)}3.2%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}90%{opacity:0;transform:scale(.82)}100%{opacity:0;transform:scale(.82)}}
-@keyframes cal{0%{opacity:0;transform:scale(.4)}2%{opacity:1;transform:scale(1.12)}3.4%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}90%{opacity:0;transform:scale(.8)}100%{opacity:0;transform:scale(.8)}}
-@keyframes streakHit{0%{opacity:0;transform:scale(.6)}1.8%{opacity:1;transform:scale(1.5)}3.4%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}90%{opacity:0;transform:scale(.7)}100%{opacity:0;transform:scale(.7)}}
-@keyframes barFill{0%{opacity:0}2.2%{opacity:1}86%{opacity:1}90%{opacity:0}100%{opacity:0}}
+@keyframes branchDraw{0%{opacity:1;stroke-dasharray:1;stroke-dashoffset:1}24%{opacity:1;stroke-dasharray:1;stroke-dashoffset:0}86%{opacity:1;stroke-dasharray:1;stroke-dashoffset:0}}
+@keyframes commitIn{0%{opacity:0;transform:translateX(-16px)}3.5%{opacity:1;transform:translateX(0)}86%{opacity:1;transform:translateX(0)}}
+@keyframes tileFlip{0%{opacity:0;transform:perspective(700px) rotateY(-85deg) scale(.92)}3.8%{opacity:1;transform:perspective(700px) rotateY(10deg) scale(1.02)}5.4%{opacity:1;transform:perspective(700px) rotateY(0deg) scale(1)}86%{opacity:1;transform:perspective(700px) rotateY(0deg) scale(1)}}
+@keyframes blockDrop{0%{opacity:0;transform:translateY(-46px) scale(.92)}2.8%{opacity:1;transform:translateY(5px) scale(1.03)}4.2%{opacity:1;transform:translateY(0) scale(1)}86%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fillSq{0%{opacity:0;transform:scale(.25)}1.9%{opacity:1;transform:scale(1.16)}3.2%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}}
+@keyframes cal{0%{opacity:0;transform:scale(.4)}2%{opacity:1;transform:scale(1.12)}3.4%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}}
+@keyframes streakHit{0%{opacity:0;transform:scale(.6)}1.8%{opacity:1;transform:scale(1.5)}3.4%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}}
+@keyframes barFill{0%{opacity:0}2.2%{opacity:1}86%{opacity:1}}
 `;
 
 const BASE_MOTION_CSS = `

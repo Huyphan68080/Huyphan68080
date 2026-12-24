@@ -136,6 +136,15 @@ function checkSvg(file, svg) {
   }
   if (!/@keyframes\s+\w+\{/.test(svg)) warn(file, 'missing CSS keyframes');
   if (!/@media \(prefers-reduced-motion: no-preference\)\{/.test(svg)) warn(file, 'missing reduced-motion media guard');
+  for (const match of svg.matchAll(/@keyframes\s+(\w+)\{((?:[^{}]|\{[^{}]*\})*)\}/g)) {
+    const [, name, body] = match;
+    if (name !== 'sweep' && /(?:5\d|6\d|7\d|8\d|9\d|100)%\{[^}]*opacity:0(?:[;.}]|$)/.test(body)) {
+      warn(file, `@keyframes ${name} clears content before ending`);
+    }
+  }
+  if (/animation-iteration-count\s*:\s*infinite|animation\s*:[^;}]*\binfinite\b/.test(svg)) {
+    warn(file, 'animation must play once and hold (infinite iteration found)');
+  }
 
   const mediaIndex = svg.indexOf('@media (prefers-reduced-motion: no-preference){');
   if (mediaIndex !== -1) {
