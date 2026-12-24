@@ -93,7 +93,7 @@ async function buildPhoto() {
   };
 
   try {
-    const photoPath = path.resolve(PROFILE_DIR, config.photo || 'assets/avatar.png');
+    const photoPath = path.resolve(PROFILE_DIR, config.photo || 'assets/avatar.jpg');
     let pipeline = sharp(photoPath).rotate();
     const crop = config.photoCrop;
     if (crop && crop.width > 0 && crop.height > 0) {
@@ -128,7 +128,7 @@ async function buildPhoto() {
 
     const bg = new Uint8Array(total);
     const queue = [];
-    const canBeBackground = (i) => lum[i] < 94;
+    const canBeBackground = (i) => Math.max(...rgb[i]) < 64;
     const push = (i) => {
       if (!bg[i] && canBeBackground(i)) {
         bg[i] = 1;
@@ -192,9 +192,58 @@ async function buildPhoto() {
 
 const photo = await buildPhoto();
 
+async function buildBanner() {
+  const spec = config.banner;
+  if (!spec || !spec.image) return null;
+  try {
+    const file = path.resolve(PROFILE_DIR, spec.image);
+    const [buffer, meta] = await Promise.all([readFile(file), sharp(file, { animated: true }).metadata()]);
+    const frameHeight = meta.pageHeight || meta.height;
+    if (!meta.width || !frameHeight) throw new Error('missing image dimensions');
+    const format = meta.format === 'gif' ? 'gif' : meta.format === 'png' ? 'png' : meta.format === 'webp' ? 'webp' : 'jpeg';
+    return {
+      uri: `data:image/${format};base64,${buffer.toString('base64')}`,
+      height: clamp(Math.round(Number(spec.height) || 310), 160, 420),
+      caption: String(spec.caption || '')
+    };
+  } catch (error) {
+    console.warn(`Banner could not be read (${error.message}); continuing without it.`);
+    return null;
+  }
+}
+
+const banner = await buildBanner();
+
 async function makeHeader(theme) {
   const T = 13;
-  const ctx = new Card({ id: `header-${theme.mode}`, w: 1280, h: 420, title: `${config.name} - ${config.role}`, theme, loop: T });
+  const bannerH = banner ? banner.height : 0;
+  const offsetY = banner ? bannerH + 40 : 0;
+  const ctx = new Card({ id: `header-${theme.mode}`, w: 1280, h: 420 + offsetY, title: `${config.name} - ${config.role}`, theme, loop: T });
+
+  if (banner) {
+    const bx = 20;
+    const by = 16;
+    const bw = 1240;
+    const gx0 = 28;
+    const gy0 = 24;
+    const gw = 1224;
+    ctx.def(`<clipPath id="bannerClip"><rect x="${gx0}" y="${gy0}" width="${gw}" height="${bannerH}" rx="20"/></clipPath>`);
+    ctx.def(
+      `<linearGradient id="bannerShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120708" stop-opacity="0"/><stop offset="0.55" stop-color="#120708" stop-opacity="0"/><stop offset="1" stop-color="#120708" stop-opacity="0.86"/></linearGradient>`
+    );
+    ctx.add(`<rect x="${bx}" y="${by}" width="${bw}" height="${bannerH + 16}" rx="26" fill="#120708" stroke="#3B181B" stroke-width="1.5"/>`);
+    ctx.add(
+      `<g clip-path="url(#bannerClip)"><image href="${banner.uri}" x="${gx0}" y="${gy0}" width="${gw}" height="${bannerH}" preserveAspectRatio="xMidYMax slice"/><rect x="${gx0}" y="${gy0}" width="${gw}" height="${bannerH}" fill="url(#bannerShade)"/></g>`
+    );
+    ctx.add(`<rect x="${gx0}" y="${gy0}" width="${gw}" height="${bannerH}" rx="20" stroke="#4A1D21" stroke-width="1.5"/>`);
+    ctx.add(`<rect x="${gx0 + 22}" y="${gy0 + bannerH - 34}" width="8" height="8" rx="2" fill="${theme.accent}"/>`);
+    if (banner.caption) {
+      ctx.text(gx0 + 38, gy0 + bannerH - 26, banner.caption, { size: 11, weight: 600, fill: '#FFF1EC', letterSpacing: 0.4 });
+    }
+    ctx.text(gx0 + gw - 22, gy0 + bannerH - 26, '// 0x1F', { size: 10.5, weight: 600, fill: '#F3C9C4', anchor: 'end', opacity: 0.85 });
+  }
+
+  if (offsetY) ctx.add(`<g transform="translate(0 ${offsetY})">`);
 
   const gx = 57;
   const gy = 24;
@@ -262,6 +311,8 @@ async function makeHeader(theme) {
   ctx.add(`<rect x="${rightX + 5}" y="312" width="5" height="5" rx="1.3" fill="${theme.accentSoft}"/>`);
   ctx.text(rightX + 22, 319, config.location, { size: 14.5, weight: 500, fill: theme.muted });
   ctx.text(rightX, 366, '// building one square at a time', { size: 12, weight: 500, fill: theme.muted, opacity: 0.9 });
+
+  if (offsetY) ctx.add('</g>');
 
   return [ctx.id, await ctx.finish()];
 }
@@ -809,8 +860,11 @@ body{margin:0;color:#1f2328;font-family:-apple-system,BlinkMacSystemFont,"Segoe 
 .sheet .label span{font-weight:500;letter-spacing:0;text-transform:none;font-size:12px}
 .readme{width:1012px}
 .readme picture,.readme img{display:inline-block;vertical-align:top}
-.readme img{max-width:100%;height:auto}
+.readme img{max-width:100%;height:auto;transform:translateY(0) scale(1);transform-origin:center;transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s ease}
+.readme img:hover{transform:translateY(-4px) scale(1.012);filter:drop-shadow(0 14px 20px rgba(225,20,26,.24)) brightness(1.03)}
+.readme a img:hover{transform:translateY(-5px) scale(1.018);filter:drop-shadow(0 16px 24px rgba(225,20,26,.42)) saturate(1.08) brightness(1.05)}
 .readme a{text-decoration:none}
+@media (prefers-reduced-motion:reduce){.readme img{transition:none}.readme img:hover,.readme a img:hover{transform:none}}
 @media (max-width:1100px){.wrap,.top{width:100%;max-width:100%;padding-left:16px;padding-right:16px}.sheet{padding:14px;overflow-x:auto}.readme{width:1012px}}
 `;
 
@@ -825,7 +879,7 @@ const previewHtml = `<!doctype html>
 <body>
 <header class="top">
   <h1>${esc(config.name)} / profile cards</h1>
-  <p>Local preview at GitHub's README width (1012px). Light and dark are shown side by side in the page, using the same layout as README.md.${sample ? ' GitHub data was not fetched, so cards that use numbers are labelled <strong>Sample data</strong>.' : ''}</p>
+  <p>Local preview at GitHub's README width (1012px). Light and dark are shown side by side in the page, using the same layout as README.md. Hover any card here to preview the lift/glow interaction; GitHub renders README SVGs as plain images, so hover stays in this local preview.${sample ? ' GitHub data was not fetched, so cards that use numbers are labelled <strong>Sample data</strong>.' : ''}</p>
 </header>
 <main class="wrap">
   <section class="sheet light">

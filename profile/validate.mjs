@@ -159,14 +159,25 @@ function checkSvg(file, svg) {
     [/\son[a-z]+\s*=/i, 'contains an inline event handler'],
     [/javascript:/i, 'contains a javascript: URL'],
     [/<foreignObject\b/i, 'contains <foreignObject>'],
-    [/<image\b/i, 'contains <image>'],
+    [/<feImage\b/i, 'contains <feImage>'],
     [/<(?:a|xlink:a)\b/i, 'contains a link element inside the SVG'],
-    [/\b(?:xlink:)?href\s*=/i, 'contains href (SVG must be self-contained)'],
     [/\bsrc\s*=/i, 'contains src attribute'],
     [/@import\b/i, 'contains @import'],
     [/url\(\s*['"]?(?:https?:)?\/\//i, 'contains an external url() resource']
   ];
   for (const [pattern, message] of forbidden) if (pattern.test(svg)) warn(file, message);
+
+  for (const match of svg.matchAll(/\b(?:xlink:)?href\s*=\s*["']([^"']*)["']/g)) {
+    const value = match[1];
+    if (!(value.startsWith('#') || /^data:image\/(?:gif|png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(value))) {
+      warn(file, 'contains an external or unsupported href');
+    }
+  }
+  for (const match of svg.matchAll(/<image\b[^>]*>/g)) {
+    if (!/\bhref="data:image\/(?:gif|png|jpe?g|webp);base64,[A-Za-z0-9+/=]+"/.test(match[0])) {
+      warn(file, 'contains <image> without embedded raster data');
+    }
+  }
 
   if (/animation-delay:\s*[\d.]+s/.test(svg)) {
     const delays = [...svg.matchAll(/animation-delay:([\d.]+)s/g)].map((m) => Number(m[1]));

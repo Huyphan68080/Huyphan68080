@@ -3,12 +3,17 @@
   "name": "Huy Phan",
   "role": "Fullstack Web Developer",
   "location": "Ho Chi Minh City, Vietnam",
-  "photo": "assets/avatar.png",
+  "photo": "assets/avatar.jpg",
   "photoCrop": {
-    "left": 65,
-    "top": 20,
-    "width": 300,
-    "height": 300
+    "left": 8,
+    "top": 28,
+    "width": 672,
+    "height": 672
+  },
+  "banner": {
+    "image": "assets/banner.gif",
+    "height": 310,
+    "caption": "// night rain over the old gate"
   },
   "about": [
     {

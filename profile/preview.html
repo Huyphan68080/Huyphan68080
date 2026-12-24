@@ -22,15 +22,18 @@ body{margin:0;color:#1f2328;font-family:-apple-system,BlinkMacSystemFont,"Segoe 
 .sheet .label span{font-weight:500;letter-spacing:0;text-transform:none;font-size:12px}
 .readme{width:1012px}
 .readme picture,.readme img{display:inline-block;vertical-align:top}
-.readme img{max-width:100%;height:auto}
+.readme img{max-width:100%;height:auto;transform:translateY(0) scale(1);transform-origin:center;transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s ease}
+.readme img:hover{transform:translateY(-4px) scale(1.012);filter:drop-shadow(0 14px 20px rgba(225,20,26,.24)) brightness(1.03)}
+.readme a img:hover{transform:translateY(-5px) scale(1.018);filter:drop-shadow(0 16px 24px rgba(225,20,26,.42)) saturate(1.08) brightness(1.05)}
 .readme a{text-decoration:none}
+@media (prefers-reduced-motion:reduce){.readme img{transition:none}.readme img:hover,.readme a img:hover{transform:none}}
 @media (max-width:1100px){.wrap,.top{width:100%;max-width:100%;padding-left:16px;padding-right:16px}.sheet{padding:14px;overflow-x:auto}.readme{width:1012px}}
 </style>
 </head>
 <body>
 <header class="top">
   <h1>Huy Phan / profile cards</h1>
-  <p>Local preview at GitHub's README width (1012px). Light and dark are shown side by side in the page, using the same layout as README.md.</p>
+  <p>Local preview at GitHub's README width (1012px). Light and dark are shown side by side in the page, using the same layout as README.md. Hover any card here to preview the lift/glow interaction; GitHub renders README SVGs as plain images, so hover stays in this local preview.</p>
 </header>
 <main class="wrap">
   <section class="sheet light">
