@@ -1,0 +1,105 @@
+{
+  "username": "Huyphan68080",
+  "name": "Huy Phan",
+  "role": "Fullstack Web Developer",
+  "location": "Ho Chi Minh City, Vietnam",
+  "photo": "assets/avatar.png",
+  "photoCrop": {
+    "left": 65,
+    "top": 20,
+    "width": 300,
+    "height": 300
+  },
+  "about": [
+    {
+      "message": "feat: building a fullstack e-commerce flow with cart and checkout",
+      "date": "2026-12-24"
+    },
+    {
+      "message": "learn: exploring Rust for fast native tools and 3D engines",
+      "date": "2026-12-21"
+    },
+    {
+      "message": "feat: shipped Notes, a fast and simple note-taking app",
+      "date": "2026-11-24"
+    },
+    {
+      "message": "init: started building in public on GitHub",
+      "date": "2024-01-30"
+    }
+  ],
+  "stack": [
+    { "name": "HTML5", "icon": "html5" },
+    { "name": "CSS", "icon": "css" },
+    { "name": "JavaScript", "icon": "javascript" },
+    { "name": "TypeScript", "icon": "typescript" },
+    { "name": "React", "icon": "react" },
+    { "name": "Tailwind CSS", "icon": "tailwindcss" },
+    { "name": "Node.js", "icon": "nodedotjs" },
+    { "name": "Express", "icon": "express" },
+    { "name": "Python", "icon": "python" },
+    { "name": "MongoDB", "icon": "mongodb" },
+    { "name": "MySQL", "icon": "mysql" },
+    { "name": "Git", "icon": "git" },
+    { "name": "GitHub", "icon": "github" },
+    { "name": "VS Code", "icon": "vscode" },
+    { "name": "Vite", "icon": "vite" },
+    { "name": "Rust", "icon": "rust" }
+  ],
+  "projects": [
+    {
+      "name": "Fruit E-commerce",
+      "url": "https://github.com/HuyPhan68080?tab=repositories",
+      "description": "Fullstack shopping platform with cart, checkout and authentication.",
+      "language": "TypeScript",
+      "tags": ["React", "Node.js", "MongoDB"]
+    },
+    {
+      "name": "Discord Auto Quests",
+      "url": "https://github.com/HuyPhan68080?tab=repositories",
+      "description": "Discord automation and quest workflow project.",
+      "language": "JavaScript",
+      "tags": ["Discord.js", "Automation", "Node.js"]
+    },
+    {
+      "name": "Notes",
+      "url": "https://github.com/HuyPhan68080?tab=repositories",
+      "description": "Lightweight note application focused on speed and simplicity.",
+      "language": "TypeScript",
+      "tags": ["React", "Vite", "LocalStorage"]
+    },
+    {
+      "name": "UI Experiments",
+      "url": "https://github.com/HuyPhan68080?tab=repositories",
+      "description": "Interactive interfaces, motion and frontend experiments.",
+      "language": "JavaScript",
+      "tags": ["CSS", "Motion", "Canvas"]
+    }
+  ],
+  "links": [
+    {
+      "label": "Instagram",
+      "icon": "instagram",
+      "url": "https://www.instagram.com/",
+      "detail": "add your handle"
+    },
+    {
+      "label": "GitHub",
+      "icon": "github",
+      "url": "https://github.com/HuyPhan68080",
+      "detail": "HuyPhan68080"
+    },
+    {
+      "label": "LinkedIn",
+      "icon": "linkedin",
+      "url": "https://www.linkedin.com/",
+      "detail": "add your profile"
+    },
+    {
+      "label": "Email",
+      "icon": "gmail",
+      "url": "mailto:hello@example.com",
+      "detail": "hello@example.com"
+    }
+  ]
+}
