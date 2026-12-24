@@ -83,10 +83,12 @@ const KEYFRAMES = `
 @keyframes cal{0%{opacity:0;transform:scale(.4)}2%{opacity:1;transform:scale(1.12)}3.4%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}}
 @keyframes streakHit{0%{opacity:0;transform:scale(.6)}1.8%{opacity:1;transform:scale(1.5)}3.4%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}}
 @keyframes barFill{0%{opacity:0}2.2%{opacity:1}86%{opacity:1}}
+@keyframes snakeRun{from{offset-distance:0%}to{offset-distance:100%}}
 `;
 
 const BASE_MOTION_CSS = `
 .pop,.fade,.ppop,.nameCell,.nameBg,.tileFlip,.blockDrop,.fillSq,.cal,.streakHit{transform-box:fill-box;transform-origin:center}
+.snakeSeg{opacity:0}
 `;
 
 const ANIMATION_RULES = `
@@ -239,6 +241,7 @@ export class Card {
     this.loop = loop;
     this.parts = [];
     this.defs = [];
+    this.extraCss = '';
     this.chars = new Set([' ', '0', '1']);
   }
 
@@ -298,7 +301,7 @@ export class Card {
       `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="${titleId}" fill="none">`,
       `<title id="${titleId}">${esc(this.title)}</title>`,
       '<defs>',
-      `<style>${fontCss}text{font-family:'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',monospace;font-kerning:none}${BASE_MOTION_CSS}${KEYFRAMES}@media (prefers-reduced-motion: no-preference){${ANIMATION_RULES}}</style>`,
+      `<style>${fontCss}text{font-family:'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',monospace;font-kerning:none}${BASE_MOTION_CSS}${KEYFRAMES}@media (prefers-reduced-motion: no-preference){${ANIMATION_RULES}${this.extraCss}}</style>`,
       ...this.defs,
       '</defs>',
       `<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="22" fill="${theme.bg}" stroke="${theme.border}" stroke-width="2"/>`,

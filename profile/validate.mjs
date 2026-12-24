@@ -142,8 +142,12 @@ function checkSvg(file, svg) {
       warn(file, `@keyframes ${name} clears content before ending`);
     }
   }
-  if (/animation-iteration-count\s*:\s*infinite|animation\s*:[^;}]*\binfinite\b/.test(svg)) {
-    warn(file, 'animation must play once and hold (infinite iteration found)');
+  const infiniteMatches = svg.match(/animation-iteration-count\s*:\s*infinite|animation\s*:[^;}]*\binfinite\b/g) || [];
+  if (infiniteMatches.length && !(infiniteMatches.length === 1 && /\.snakeSeg\{[^}]*animation-iteration-count\s*:\s*infinite/.test(svg))) {
+    warn(file, 'animation must play once and hold (only the calendar snake may loop forever)');
+  }
+  if (/\.snakeSeg\{[^}]*animation-iteration-count\s*:\s*infinite/.test(svg) && !/\.snakeSeg\{[^}]*offset-path:path\(/.test(svg)) {
+    warn(file, 'snake animation is missing its motion path');
   }
 
   const mediaIndex = svg.indexOf('@media (prefers-reduced-motion: no-preference){');

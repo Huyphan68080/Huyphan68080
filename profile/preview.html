@@ -26,21 +26,28 @@ body{margin:0;color:#1f2328;font-family:-apple-system,BlinkMacSystemFont,"Segoe 
 .readme img:hover{transform:translateY(-4px) scale(1.012);filter:drop-shadow(0 14px 20px rgba(225,20,26,.24)) brightness(1.03)}
 .readme a img:hover{transform:translateY(-5px) scale(1.018);filter:drop-shadow(0 16px 24px rgba(225,20,26,.42)) saturate(1.08) brightness(1.05)}
 .readme a{text-decoration:none}
-@media (prefers-reduced-motion:reduce){.readme img{transition:none}.readme img:hover,.readme a img:hover{transform:none}}
+.interactive-header{position:relative;display:inline-block;width:100%;line-height:0;vertical-align:top;transform:translateY(0) scale(1);transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s ease}
+.interactive-header:hover{transform:translateY(-4px) scale(1.012);filter:drop-shadow(0 14px 20px rgba(225,20,26,.24)) brightness(1.03)}
+.interactive-header img{display:block;width:100%;height:auto;transition:none}
+.interactive-header img:hover,.interactive-header:hover img{transform:none;filter:none}
+.replay-zone{position:absolute;display:block;border-radius:16px;cursor:pointer;background:transparent;transition:background .2s ease,box-shadow .2s ease}
+.replay-zone:hover{background:rgba(225,20,26,.05);box-shadow:inset 0 0 0 1.5px rgba(225,20,26,.38)}
+.sheet.dark .replay-zone:hover{background:rgba(255,90,94,.07);box-shadow:inset 0 0 0 1.5px rgba(255,90,94,.5)}
+@media (prefers-reduced-motion:reduce){.readme img,.interactive-header{transition:none}.readme img:hover,.readme a img:hover,.interactive-header:hover{transform:none}.interactive-header:hover{filter:none}}
 @media (max-width:1100px){.wrap,.top{width:100%;max-width:100%;padding-left:16px;padding-right:16px}.sheet{padding:14px;overflow-x:auto}.readme{width:1012px}}
 </style>
 </head>
 <body>
 <header class="top">
   <h1>Huy Phan / profile cards</h1>
-  <p>Local preview at GitHub's README width (1012px). Light and dark are shown side by side in the page, using the same layout as README.md. Hover any card here to preview the lift/glow interaction; GitHub renders README SVGs as plain images, so hover stays in this local preview.</p>
+  <p>Local preview at GitHub's README width (1012px). Light and dark are shown side by side in the page, using the same layout as README.md. Hover the avatar or the HUY PHAN name to replay the intro, hover any card for lift/glow, and watch the snake circle the contribution graph. On GitHub, click the header to reload the profile and replay the intro (GitHub strips hover effects from README images).</p>
 </header>
 <main class="wrap">
   <section class="sheet light">
     <div class="label"><i></i>Light <span>README layout at 1012px</span></div>
     <div class="readme">
 <div align="center">
-<img alt="Huy Phan - Fullstack Web Developer" src="/profile/cards/header-light.svg" width="100%" />
+<div class="interactive-header"><img alt="Huy Phan - Fullstack Web Developer" src="/profile/cards/header-light.svg" width="100%" /><span class="replay-zone replay-avatar" data-replay-zone title="Hover to replay the load-in animation" style="left:3.672%;top:47.273%;width:30.858%;height:51.296%"></span><span class="replay-zone replay-name" data-replay-zone title="Hover to replay the load-in animation" style="left:42.383%;top:61.039%;width:49.453%;height:15.065%"></span></div>
 </div>
 
 <img alt="Git log graph about Huy Phan" src="/profile/cards/about-light.svg" width="100%" />
@@ -51,7 +58,7 @@ body{margin:0;color:#1f2328;font-family:-apple-system,BlinkMacSystemFont,"Segoe 
 <img alt="GitHub stats: commits, pull requests, issues, stars and repositories" src="/profile/cards/stats-light.svg" width="49%" /> <img alt="Most used languages as a 10 by 10 grid with a legend" src="/profile/cards/languages-light.svg" width="49%" />
 </div>
 
-<img alt="Contribution calendar for the last 12 months with total contributions, current streak and longest streak" src="/profile/cards/streak-light.svg" width="100%" />
+<img alt="Contribution calendar for the last 12 months with an animated snake, total contributions, current streak and longest streak" src="/profile/cards/streak-light.svg" width="100%" />
 
 <img alt="Selected work" src="/profile/cards/projects-heading-light.svg" width="100%" />
 
@@ -80,7 +87,7 @@ body{margin:0;color:#1f2328;font-family:-apple-system,BlinkMacSystemFont,"Segoe 
     <div class="label"><i></i>Dark <span>README layout at 1012px</span></div>
     <div class="readme">
 <div align="center">
-<img alt="Huy Phan - Fullstack Web Developer" src="/profile/cards/header-dark.svg" width="100%" />
+<div class="interactive-header"><img alt="Huy Phan - Fullstack Web Developer" src="/profile/cards/header-dark.svg" width="100%" /><span class="replay-zone replay-avatar" data-replay-zone title="Hover to replay the load-in animation" style="left:3.672%;top:47.273%;width:30.858%;height:51.296%"></span><span class="replay-zone replay-name" data-replay-zone title="Hover to replay the load-in animation" style="left:42.383%;top:61.039%;width:49.453%;height:15.065%"></span></div>
 </div>
 
 <img alt="Git log graph about Huy Phan" src="/profile/cards/about-dark.svg" width="100%" />
@@ -91,7 +98,7 @@ body{margin:0;color:#1f2328;font-family:-apple-system,BlinkMacSystemFont,"Segoe 
 <img alt="GitHub stats: commits, pull requests, issues, stars and repositories" src="/profile/cards/stats-dark.svg" width="49%" /> <img alt="Most used languages as a 10 by 10 grid with a legend" src="/profile/cards/languages-dark.svg" width="49%" />
 </div>
 
-<img alt="Contribution calendar for the last 12 months with total contributions, current streak and longest streak" src="/profile/cards/streak-dark.svg" width="100%" />
+<img alt="Contribution calendar for the last 12 months with an animated snake, total contributions, current streak and longest streak" src="/profile/cards/streak-dark.svg" width="100%" />
 
 <img alt="Selected work" src="/profile/cards/projects-heading-dark.svg" width="100%" />
 
@@ -117,5 +124,29 @@ body{margin:0;color:#1f2328;font-family:-apple-system,BlinkMacSystemFont,"Segoe 
     </div>
   </section>
 </main>
+<script>
+(() => {
+  document.querySelectorAll('.interactive-header').forEach((stage) => {
+    let token = 0;
+    const replay = () => {
+      const img = stage.querySelector('img');
+      if (!img) return;
+      const base = (img.dataset.base || img.getAttribute('src')).split('?')[0];
+      img.dataset.base = base;
+      const run = ++token;
+      const next = img.cloneNode(false);
+      next.dataset.base = base;
+      next.addEventListener('load', () => {
+        if (run === token) img.replaceWith(next);
+      }, { once: true });
+      next.src = base + '?replay=' + Date.now();
+    };
+    stage.querySelectorAll('[data-replay-zone]').forEach((zone) => {
+      zone.addEventListener('mouseenter', replay);
+      zone.addEventListener('click', replay);
+    });
+  });
+})();
+</script>
 </body>
 </html>

@@ -214,11 +214,52 @@ async function buildBanner() {
 
 const banner = await buildBanner();
 
-async function makeHeader(theme) {
-  const T = 13;
+function headerGeometry() {
   const bannerH = banner ? banner.height : 0;
   const offsetY = banner ? bannerH + 40 : 0;
-  const ctx = new Card({ id: `header-${theme.mode}`, w: 1280, h: 420 + offsetY, title: `${config.name} - ${config.role}`, theme, loop: T });
+  const gx = 57;
+  const gy = 24;
+  const cell = 7.6;
+  const gap = 1.82;
+  const gridSize = 40 * cell + 39 * gap;
+  const rightX = 486;
+  const rightW = 746;
+  const matrix = buildPixelName(config.name);
+  const nameCols = matrix[0].length;
+  const nameGap = 2.5;
+  const nameCell = Math.min(11, Math.floor(((700 - (nameCols - 1) * nameGap) / nameCols) * 10) / 10);
+  const nameW = nameCols * nameCell + (nameCols - 1) * nameGap;
+  const nameH = 7 * nameCell + 6 * nameGap;
+  const nameX = rightX + (rightW - nameW) / 2;
+  const nameY = 132;
+  return {
+    bannerH,
+    offsetY,
+    gx,
+    gy,
+    cell,
+    gap,
+    gridSize,
+    nameCell,
+    nameGap,
+    nameW,
+    nameH,
+    nameX,
+    nameY,
+    width: 1280,
+    height: 420 + offsetY,
+    zones: [
+      { key: 'avatar', x: gx - 10, y: offsetY + gy - 10, w: gridSize + 20, h: gridSize + 20 },
+      { key: 'name', x: nameX - 14, y: offsetY + nameY - 12, w: nameW + 28, h: nameH + 24 }
+    ]
+  };
+}
+
+async function makeHeader(theme) {
+  const T = 13;
+  const geo = headerGeometry();
+  const { bannerH, offsetY, gx, gy, cell, gap, gridSize, nameCell, nameGap, nameW, nameH, nameX, nameY } = geo;
+  const ctx = new Card({ id: `header-${theme.mode}`, w: geo.width, h: geo.height, title: `${config.name} - ${config.role}`, theme, loop: T });
 
   if (banner) {
     const bx = 20;
@@ -245,11 +286,8 @@ async function makeHeader(theme) {
 
   if (offsetY) ctx.add(`<g transform="translate(0 ${offsetY})">`);
 
-  const gx = 57;
-  const gy = 24;
-  const cell = 7.6;
-  const gap = 1.82;
-  const gridSize = 40 * cell + 39 * gap;
+  const matrix = buildPixelName(config.name);
+  const nameCols = matrix[0].length;
   ctx.add(`<rect x="${n(gx - 10)}" y="${n(gy - 10)}" width="${n(gridSize + 20)}" height="${n(gridSize + 20)}" rx="18" fill="${theme.panel}" stroke="${theme.border}" stroke-width="1.5"/>`);
 
   for (let r = 0; r < 40; r++) {
@@ -269,14 +307,6 @@ async function makeHeader(theme) {
   ctx.text(rightX + 40, 73, 'GITHUB / PROFILE', { size: 10.5, weight: 700, fill: theme.muted, letterSpacing: 1.8 });
   ctx.text(rightX, 112, "HELLO, I'M", { size: 12, weight: 700, fill: theme.accent, letterSpacing: 2.5 });
 
-  const matrix = buildPixelName(config.name);
-  const nameCols = matrix[0].length;
-  const nameGap = 2.5;
-  const nameCell = Math.min(11, Math.floor(((700 - (nameCols - 1) * nameGap) / nameCols) * 10) / 10);
-  const nameW = nameCols * nameCell + (nameCols - 1) * nameGap;
-  const nameH = 7 * nameCell + 6 * nameGap;
-  const nameX = rightX + (rightW - nameW) / 2;
-  const nameY = 132;
   const rng = createRng(20240130 + (theme.mode === 'dark' ? 11 : 0));
 
   ctx.def(`<clipPath id="nameClip"><rect x="${n(nameX)}" y="${n(nameY)}" width="${n(nameW)}" height="${n(nameH)}" rx="4"/></clipPath>`);
@@ -512,7 +542,7 @@ async function makeLanguages(theme) {
 
 async function makeStreak(theme) {
   const T = 14;
-  const ctx = new Card({ id: `streak-${theme.mode}`, w: 1280, h: 420, title: 'Contribution calendar with current and longest streaks', theme, loop: T });
+  const ctx = new Card({ id: `streak-${theme.mode}`, w: 1280, h: 420, title: 'Contribution calendar with current and longest streaks and an animated snake', theme, loop: T });
   sectionHeader(ctx, { kicker: 'Contribution graph / last 12 months', title: 'A year in squares', sample, x: 46, y: 43, titleY: 78, titleSize: 25 });
 
   const days = [...data.calendar.days].sort((a, b) => a.date.localeCompare(b.date));
@@ -573,6 +603,44 @@ async function makeStreak(theme) {
       const delay = 1.15 + index * step;
       ctx.add(`<rect class="streakHit" x="${n(xFor(columns.findIndex((column) => column[day.weekday]?.date === day.date)))}" y="${n(yFor(day.weekday))}" width="${cell}" height="${cell}" rx="3" fill="${theme.accent}" style="${animStyle(delay, T)}"/>`);
     });
+  }
+
+  if (columns.length > 1) {
+    const x0 = xFor(0) + cell / 2;
+    const x1 = xFor(columns.length - 1) + cell / 2;
+    const y0 = yFor(0) + cell / 2;
+    const y1 = yFor(6) + cell / 2;
+    const corner = 12;
+    const pathD = [
+      `M ${n(x0)} ${n(y0)}`,
+      `L ${n(x1 - corner)} ${n(y0)}`,
+      `Q ${n(x1)} ${n(y0)} ${n(x1)} ${n(y0 + corner)}`,
+      `L ${n(x1)} ${n(y1 - corner)}`,
+      `Q ${n(x1)} ${n(y1)} ${n(x1 - corner)} ${n(y1)}`,
+      `L ${n(x0 + corner)} ${n(y1)}`,
+      `Q ${n(x0)} ${n(y1)} ${n(x0)} ${n(y1 - corner)}`,
+      `L ${n(x0)} ${n(y0 + corner)}`,
+      `Q ${n(x0)} ${n(y0)} ${n(x0 + corner)} ${n(y0)}`,
+      'Z'
+    ].join(' ');
+    const snakeDuration = 13.2;
+    const spacing = 0.085;
+    const headLead = 0.7;
+    const delayFor = (index) => (-(headLead - index * spacing)).toFixed(3);
+    const segStyle = (index) => `animation-delay:${delayFor(index)}s;animation-duration:${snakeDuration}s`;
+    ctx.extraCss = `.snakeSeg{opacity:1;offset-path:path("${pathD}");offset-rotate:auto;animation-name:snakeRun;animation-timing-function:linear;animation-iteration-count:infinite;animation-fill-mode:both}`;
+
+    const sizes = [16, 12, 12, 12, 12, 11, 10, 9];
+    const colors = [theme.text, theme.text, theme.text, theme.text, theme.text, theme.accent, theme.accent, theme.accentDeep];
+    for (let k = sizes.length - 1; k >= 1; k--) {
+      const size = sizes[k];
+      ctx.add(`<rect class="snakeSeg" x="${n(-size / 2)}" y="${n(-size / 2)}" width="${size}" height="${size}" rx="${size > 10 ? 3.4 : 2.8}" fill="${colors[k]}" stroke="${theme.bg}" stroke-width="1.2" style="${segStyle(k)}"/>`);
+    }
+    ctx.add(`<rect class="snakeSeg" x="-14" y="-14" width="28" height="28" rx="9" fill="${theme.accent}" opacity="0.24" style="${segStyle(0)}"/>`);
+    ctx.add(`<rect class="snakeSeg" x="-8" y="-8" width="16" height="16" rx="4.8" fill="${theme.text}" stroke="${theme.bg}" stroke-width="1.5" style="${segStyle(0)}"/>`);
+    for (const eyeY of [-4.8, 1.8]) {
+      ctx.add(`<rect class="snakeSeg" x="2.2" y="${eyeY}" width="3" height="3" rx="0.9" fill="${theme.bg}" style="${segStyle(0)}"/>`);
+    }
   }
 
   const legendY = 386;
@@ -790,8 +858,21 @@ function pairRow(entries) {
   return ['<div align="center">', entries.join(' '), '</div>'].join('\n');
 }
 
+function previewHeaderMarkup(alt, themeMode) {
+  const geo = headerGeometry();
+  const pct = (value, total) => `${((value / total) * 100).toFixed(3)}%`;
+  const zones = geo.zones
+    .map((zone) => `<span class="replay-zone replay-${zone.key}" data-replay-zone title="Hover to replay the load-in animation" style="left:${pct(zone.x, geo.width)};top:${pct(zone.y, geo.height)};width:${pct(zone.w, geo.width)};height:${pct(zone.h, geo.height)}"></span>`)
+    .join('');
+  return `<div class="interactive-header">${imageMarkup('header', alt, '100%', true, themeMode)}${zones}</div>`;
+}
+
 function buildReadmeBody({ preview, themeMode }) {
   const img = (base, alt, width = '100%') => imageMarkup(base, alt, width, preview, themeMode);
+  const headerAlt = `${config.name} - ${config.role}`;
+  const headerBlock = preview
+    ? previewHeaderMarkup(headerAlt, themeMode)
+    : `<a href="https://github.com/${esc(config.username)}" title="Reload the profile to replay the intro">${img('header', headerAlt, '100%')}</a>`;
   const projectEntries = projectSlugs.map((slug, index) => {
     const project = config.projects[index];
     return `<a href="${esc(project.url)}">${img(`project-${slug}`, `${project.name}: ${project.description}`, '49%')}</a>`;
@@ -810,7 +891,7 @@ function buildReadmeBody({ preview, themeMode }) {
 
   return [
     '<div align="center">',
-    img('header', `${config.name} - ${config.role}`, '100%'),
+    headerBlock,
     '</div>',
     '',
     img('about', `Git log graph about ${config.name}`, '100%'),
@@ -822,7 +903,7 @@ function buildReadmeBody({ preview, themeMode }) {
       img('languages', 'Most used languages as a 10 by 10 grid with a legend', '49%')
     ]),
     '',
-    img('streak', 'Contribution calendar for the last 12 months with total contributions, current streak and longest streak', '100%'),
+    img('streak', 'Contribution calendar for the last 12 months with an animated snake, total contributions, current streak and longest streak', '100%'),
     '',
     img('projects-heading', 'Selected work', '100%'),
     '',
@@ -864,7 +945,14 @@ body{margin:0;color:#1f2328;font-family:-apple-system,BlinkMacSystemFont,"Segoe 
 .readme img:hover{transform:translateY(-4px) scale(1.012);filter:drop-shadow(0 14px 20px rgba(225,20,26,.24)) brightness(1.03)}
 .readme a img:hover{transform:translateY(-5px) scale(1.018);filter:drop-shadow(0 16px 24px rgba(225,20,26,.42)) saturate(1.08) brightness(1.05)}
 .readme a{text-decoration:none}
-@media (prefers-reduced-motion:reduce){.readme img{transition:none}.readme img:hover,.readme a img:hover{transform:none}}
+.interactive-header{position:relative;display:inline-block;width:100%;line-height:0;vertical-align:top;transform:translateY(0) scale(1);transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s ease}
+.interactive-header:hover{transform:translateY(-4px) scale(1.012);filter:drop-shadow(0 14px 20px rgba(225,20,26,.24)) brightness(1.03)}
+.interactive-header img{display:block;width:100%;height:auto;transition:none}
+.interactive-header img:hover,.interactive-header:hover img{transform:none;filter:none}
+.replay-zone{position:absolute;display:block;border-radius:16px;cursor:pointer;background:transparent;transition:background .2s ease,box-shadow .2s ease}
+.replay-zone:hover{background:rgba(225,20,26,.05);box-shadow:inset 0 0 0 1.5px rgba(225,20,26,.38)}
+.sheet.dark .replay-zone:hover{background:rgba(255,90,94,.07);box-shadow:inset 0 0 0 1.5px rgba(255,90,94,.5)}
+@media (prefers-reduced-motion:reduce){.readme img,.interactive-header{transition:none}.readme img:hover,.readme a img:hover,.interactive-header:hover{transform:none}.interactive-header:hover{filter:none}}
 @media (max-width:1100px){.wrap,.top{width:100%;max-width:100%;padding-left:16px;padding-right:16px}.sheet{padding:14px;overflow-x:auto}.readme{width:1012px}}
 `;
 
@@ -879,7 +967,7 @@ const previewHtml = `<!doctype html>
 <body>
 <header class="top">
   <h1>${esc(config.name)} / profile cards</h1>
-  <p>Local preview at GitHub's README width (1012px). Light and dark are shown side by side in the page, using the same layout as README.md. Hover any card here to preview the lift/glow interaction; GitHub renders README SVGs as plain images, so hover stays in this local preview.${sample ? ' GitHub data was not fetched, so cards that use numbers are labelled <strong>Sample data</strong>.' : ''}</p>
+  <p>Local preview at GitHub's README width (1012px). Light and dark are shown side by side in the page, using the same layout as README.md. Hover the avatar or the HUY PHAN name to replay the intro, hover any card for lift/glow, and watch the snake circle the contribution graph. On GitHub, click the header to reload the profile and replay the intro (GitHub strips hover effects from README images).${sample ? ' GitHub data was not fetched, so cards that use numbers are labelled <strong>Sample data</strong>.' : ''}</p>
 </header>
 <main class="wrap">
   <section class="sheet light">
@@ -895,6 +983,30 @@ ${buildReadmeBody({ preview: true, themeMode: 'dark' })}
     </div>
   </section>
 </main>
+<script>
+(() => {
+  document.querySelectorAll('.interactive-header').forEach((stage) => {
+    let token = 0;
+    const replay = () => {
+      const img = stage.querySelector('img');
+      if (!img) return;
+      const base = (img.dataset.base || img.getAttribute('src')).split('?')[0];
+      img.dataset.base = base;
+      const run = ++token;
+      const next = img.cloneNode(false);
+      next.dataset.base = base;
+      next.addEventListener('load', () => {
+        if (run === token) img.replaceWith(next);
+      }, { once: true });
+      next.src = base + '?replay=' + Date.now();
+    };
+    stage.querySelectorAll('[data-replay-zone]').forEach((zone) => {
+      zone.addEventListener('mouseenter', replay);
+      zone.addEventListener('click', replay);
+    });
+  });
+})();
+</script>
 </body>
 </html>
 `;
