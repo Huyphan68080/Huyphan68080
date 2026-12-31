@@ -427,6 +427,7 @@
 <rect class="cal" x="910" y="166.5" width="13" height="13" rx="3" fill="#24100F" style="animation-delay:0.660s;animation-duration:13.340s;"/>
 <rect class="cal" x="910" y="183" width="13" height="13" rx="3" fill="#24100F" style="animation-delay:0.668s;animation-duration:13.332s;"/>
 <rect class="cal" x="910" y="199.5" width="13" height="13" rx="3" fill="#5A0D12" style="animation-delay:0.676s;animation-duration:13.324s;"/>
+<rect class="cal" x="910" y="216" width="13" height="13" rx="3" fill="#24100F" style="animation-delay:0.684s;animation-duration:13.316s;"/>
 <rect class="streakHit" x="151" y="249" width="13" height="13" rx="3" fill="#FF5A5E" style="animation-delay:1.150s;animation-duration:12.850s;"/>
 <rect class="streakHit" x="167.5" y="150" width="13" height="13" rx="3" fill="#FF5A5E" style="animation-delay:1.983s;animation-duration:12.017s;"/>
 <rect class="streakHit" x="167.5" y="166.5" width="13" height="13" rx="3" fill="#FF5A5E" style="animation-delay:2.817s;animation-duration:11.183s;"/>
